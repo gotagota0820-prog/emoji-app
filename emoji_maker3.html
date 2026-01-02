@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Emoji Creator Pro</title>
+
+<style>
+body{
+  margin:0;
+  background:#0f0f12;
+  font-family:system-ui;
+  color:white;
+  display:flex;
+  justify-content:center;
+}
+
+#app{
+  width:380px;
+  min-height:100vh;
+  padding:16px;
+  box-sizing:border-box;
+}
+
+h1{
+  text-align:center;
+  font-size:20px;
+  margin-bottom:10px;
+}
+
+#previewBox{
+  background:#1b1c21;
+  border-radius:24px;
+  padding:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+}
+
+canvas{
+  width:100%;
+  border-radius:20px;
+}
+
+.panel{
+  margin-top:14px;
+  background:#1b1c21;
+  border-radius:18px;
+  padding:12px;
+}
+
+.row{
+  display:flex;
+  gap:10px;
+}
+
+button,select,input{
+  flex:1;
+  background:#272832;
+  border:none;
+  border-radius:14px;
+  padding:12px;
+  color:white;
+  font-size:14px;
+}
+
+button:active{
+  transform:scale(.97);
+}
+
+@keyframes pop{
+  0%{transform:scale(.9)}
+  60%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+
+.pop{
+  animation:pop .3s ease;
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+<h1>🎨 Emoji Creator</h1>
+
+<div id="previewBox">
+<canvas id="canvas" width="512" height="512"></canvas>
+</div>
+
+<div class="panel row">
+<select id="eyes">
+  <option value="normal">Normal</option>
+  <option value="happy">Happy</option>
+  <option value="cool">Cool</option>
+</select>
+
+<select id="mouth">
+  <option value="smile">Smile</option>
+  <option value="open">Open</option>
+  <option value="sad">Sad</option>
+</select>
+</div>
+
+<div class="panel">
+<input type="color" id="color" value="#ffcc66">
+</div>
+
+<div class="panel row">
+<button onclick="render()">Update</button>
+<button onclick="save()">Save PNG</button>
+</div>
+
+</div>
+
+<script>
+const c=document.getElementById("canvas");
+const ctx=c.getContext("2d");
+
+function render(){
+  const eyes=eyesSelect=document.getElementById("eyes").value;
+  const mouth=document.getElementById("mouth").value;
+  const color=document.getElementById("color").value;
+
+  ctx.clearRect(0,0,512,512);
+
+  // ===== Face =====
+  const grad=ctx.createRadialGradient(200,200,80,256,256,260);
+  grad.addColorStop(0,"#fff6db");
+  grad.addColorStop(1,color);
+
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.arc(256,256,210,0,Math.PI*2);
+  ctx.fill();
+
+  // Shadow
+  ctx.globalAlpha=.15;
+  ctx.beginPath();
+  ctx.arc(256,310,200,0,Math.PI*2);
+  ctx.fillStyle="#000";
+  ctx.fill();
+  ctx.globalAlpha=1;
+
+  // Highlight
+  ctx.fillStyle="rgba(255,255,255,.35)";
+  ctx.beginPath();
+  ctx.arc(190,190,70,0,Math.PI*2);
+  ctx.fill();
+
+  // ===== Eyes =====
+  ctx.strokeStyle="#000";
+  ctx.lineWidth=8;
+  ctx.lineCap="round";
+
+  if(eyes==="normal"){
+    ctx.beginPath();
+    ctx.moveTo(160,240); ctx.lineTo(200,240);
+    ctx.moveTo(312,240); ctx.lineTo(352,240);
+    ctx.stroke();
+  }
+  if(eyes==="happy"){
+    ctx.beginPath();
+    ctx.arc(180,245,25,0,Math.PI);
+    ctx.arc(332,245,25,0,Math.PI);
+    ctx.stroke();
+  }
+  if(eyes==="cool"){
+    ctx.fillStyle="#000";
+    ctx.fillRect(145,225,80,35);
+    ctx.fillRect(287,225,80,35);
+  }
+
+  // ===== Mouth =====
+  if(mouth==="smile"){
+    ctx.beginPath();
+    ctx.arc(256,310,90,0,Math.PI);
+    ctx.stroke();
+  }
+  if(mouth==="open"){
+    ctx.beginPath();
+    ctx.arc(256,330,35,0,Math.PI*2);
+    ctx.fill();
+  }
+  if(mouth==="sad"){
+    ctx.beginPath();
+    ctx.arc(256,360,90,Math.PI,0);
+    ctx.stroke();
+  }
+
+  // Animation
+  c.classList.remove("pop");
+  void c.offsetWidth;
+  c.classList.add("pop");
+}
+
+function save(){
+  const link=document.createElement("a");
+  link.download="emoji.png";
+  link.href=c.toDataURL("image/png");
+  link.click();
+}
+
+render();
+</script>
+</body>
+</html>
